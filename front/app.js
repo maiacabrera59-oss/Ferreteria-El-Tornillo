@@ -4,6 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
     cargarCategorias();
     cargarProductos();
     cargarMovimientos();
+    cargarValorTotalStock();
 
     document.getElementById('form-producto')
         .addEventListener('submit', crearProducto);
@@ -87,6 +88,61 @@ function extraerNombre(obj) {
     return '(sin nombre)';
 }
 
+function extraerValorTotal(obj) {
+    const candidatos = [
+        'ValorTotal',
+        'valorTotal',
+        'VALORTOTAL',
+        'ValorTotalStock',
+        'valorTotalStock',
+        'Total',
+        'total'
+    ];
+
+    for (const c of candidatos) {
+        if (obj[c] !== undefined && obj[c] !== null) {
+            return obj[c];
+        }
+    }
+
+    for (const k in obj) {
+        if (typeof obj[k] === 'number') {
+            return obj[k];
+        }
+    }
+
+    return 0;
+}
+
+async function cargarValorTotalStock() {
+    try {
+        const res = await fetch(`${API_URL}/productos/valor-total`);
+
+        if (!res.ok) {
+            throw new Error('Error al obtener el valor total del stock');
+        }
+
+        const data = await res.json();
+        const valor = extraerValorTotal(data ?? {});
+
+        const elemento = document.getElementById('valor-total-stock');
+
+        if (elemento) {
+            elemento.textContent =
+                `$ ${Number(valor).toLocaleString('es-AR', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                })}`;
+        }
+
+    } catch (err) {
+        console.error(
+            'Error al obtener el valor total del stock:',
+            err
+        );
+    }
+}
+
 async function cargarCategorias() {
     try {
         const res = await fetch(`${API_URL}/categorias`);
@@ -98,6 +154,10 @@ async function cargarCategorias() {
         const categorias = await res.json();
 
         const select = document.getElementById('idCategoria');
+
+        if (!select) {
+            return;
+        }
 
         select.innerHTML = `
             <option value="" disabled selected>
@@ -122,7 +182,10 @@ async function cargarCategorias() {
         });
 
     } catch (err) {
-        console.error('Error al obtener categorías:', err);
+        console.error(
+            'Error al obtener categorías:',
+            err
+        );
     }
 }
 
@@ -143,7 +206,10 @@ async function cargarProductos(aReponer = false) {
         renderizarProductos(productos);
 
     } catch (err) {
-        console.error('Error al obtener productos:', err);
+        console.error(
+            'Error al obtener productos:',
+            err
+        );
     }
 }
 
@@ -152,6 +218,16 @@ async function buscarProductos() {
         .getElementById('buscarProducto')
         .value
         .trim();
+
+    if (texto === '') {
+        const filtroReponer = document
+            .getElementById('btn-reponer')
+            .classList
+            .contains('active');
+
+        await cargarProductos(filtroReponer);
+        return;
+    }
 
     try {
         const res = await fetch(
@@ -172,10 +248,12 @@ async function buscarProductos() {
         if (filtroReponer) {
             productos = productos.filter(producto => {
                 const stockActual =
-                    producto.StockActual ?? producto.stockActual;
+                    producto.StockActual ??
+                    producto.stockActual;
 
                 const stockMinimo =
-                    producto.StockMinimo ?? producto.stockMinimo;
+                    producto.StockMinimo ??
+                    producto.stockMinimo;
 
                 return stockActual <= stockMinimo;
             });
@@ -184,16 +262,24 @@ async function buscarProductos() {
         renderizarProductos(productos);
 
     } catch (err) {
-        console.error('Error al buscar productos:', err);
+        console.error(
+            'Error al buscar productos:',
+            err
+        );
     }
 }
 
 function renderizarProductos(productos) {
-    const contenedor = document.getElementById('lista-productos');
+    const contenedor =
+        document.getElementById('lista-productos');
+
+    if (!contenedor) {
+        return;
+    }
 
     contenedor.innerHTML = '';
 
-    if (productos.length === 0) {
+    if (!productos || productos.length === 0) {
         contenedor.innerHTML = `
             <p style="text-align:center; color:#666;">
                 No hay productos para mostrar.
@@ -207,22 +293,34 @@ function renderizarProductos(productos) {
 
         card.className = 'product-card';
 
-        const idProd = p.IdProducto ?? p.idProducto;
-        const nombre = p.Nombre ?? p.nombre;
+        const idProd =
+            p.IdProducto ??
+            p.idProducto;
+
+        const nombre =
+            p.Nombre ??
+            p.nombre ??
+            'Sin nombre';
+
         const categoria =
             p.Categoria ??
             p.categoria ??
             'Sin categoría';
 
-        const precio = p.Precio ?? p.precio;
+        const precio =
+            p.Precio ??
+            p.precio ??
+            0;
 
         const stockActual =
             p.StockActual ??
-            p.stockActual;
+            p.stockActual ??
+            0;
 
         const stockMinimo =
             p.StockMinimo ??
-            p.stockMinimo;
+            p.stockMinimo ??
+            0;
 
         const aReponer =
             p.aReponer === 1 ||
@@ -240,7 +338,8 @@ function renderizarProductos(productos) {
             <p>
                 <strong>Precio:</strong>
                 $ ${Number(precio).toLocaleString('es-AR', {
-                    minimumFractionDigits: 2
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
                 })}
             </p>
 
@@ -289,9 +388,14 @@ function renderizarProductos(productos) {
 async function crearProducto(e) {
     e.preventDefault();
 
-    const selectCat = document.getElementById('idCategoria');
-    const valorSeleccionado = selectCat.value;
-    const idCategoriaVal = Number(valorSeleccionado);
+    const selectCat =
+        document.getElementById('idCategoria');
+
+    const valorSeleccionado =
+        selectCat.value;
+
+    const idCategoriaVal =
+        Number(valorSeleccionado);
 
     if (
         !valorSeleccionado ||
@@ -311,58 +415,93 @@ async function crearProducto(e) {
         idCategoria: idCategoriaVal,
 
         precio: parseFloat(
-            document.getElementById('precio').value
+            document
+                .getElementById('precio')
+                .value
         ),
 
         stockActual: parseInt(
-            document.getElementById('stockActual').value,
+            document
+                .getElementById('stockActual')
+                .value,
             10
         ),
 
         stockMinimo: parseInt(
-            document.getElementById('stockMinimo').value,
+            document
+                .getElementById('stockMinimo')
+                .value,
             10
         )
     };
 
+    if (
+        !nuevoProducto.nombre ||
+        isNaN(nuevoProducto.precio) ||
+        isNaN(nuevoProducto.stockActual) ||
+        isNaN(nuevoProducto.stockMinimo)
+    ) {
+        alert('Complete todos los campos correctamente.');
+        return;
+    }
+
     try {
-        const res = await fetch(`${API_URL}/productos`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(nuevoProducto)
-        });
+        const res = await fetch(
+            `${API_URL}/productos`,
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(nuevoProducto)
+            }
+        );
 
         const data = await res.json();
 
         if (!res.ok) {
-            alert(data.error);
+            alert(
+                data.error ||
+                'No se pudo registrar el producto.'
+            );
             return;
         }
 
         alert('Producto registrado exitosamente');
 
-        document.getElementById('form-producto').reset();
+        document
+            .getElementById('form-producto')
+            .reset();
 
         selectCat.selectedIndex = 0;
 
-        document.getElementById('buscarProducto').value = '';
+        document
+            .getElementById('buscarProducto')
+            .value = '';
 
         await cargarProductos();
+        await cargarValorTotalStock();
 
     } catch (err) {
-        console.error('Error al registrar producto:', err);
+        console.error(
+            'Error al registrar producto:',
+            err
+        );
+
+        alert('No se pudo conectar con el servidor.');
     }
 }
 
 async function ajustarStock(idProducto, signo) {
-    const input = document.getElementById(`cant-${idProducto}`);
+    const input =
+        document.getElementById(`cant-${idProducto}`);
 
-    const cantidadVal = parseInt(
-        input.value,
-        10
-    );
+    if (!input) {
+        return;
+    }
+
+    const cantidadVal =
+        parseInt(input.value, 10);
 
     if (
         isNaN(cantidadVal) ||
@@ -372,16 +511,19 @@ async function ajustarStock(idProducto, signo) {
         return;
     }
 
-    const cantidadFinal = cantidadVal * signo;
+    const cantidadFinal =
+        cantidadVal * signo;
 
     try {
         const res = await fetch(
             `${API_URL}/productos/ajuste-stock`,
             {
                 method: 'POST',
+
                 headers: {
                     'Content-Type': 'application/json'
                 },
+
                 body: JSON.stringify({
                     idProducto,
                     cantidad: cantidadFinal
@@ -392,19 +534,24 @@ async function ajustarStock(idProducto, signo) {
         const data = await res.json();
 
         if (!res.ok) {
-            alert(data.error);
+            alert(
+                data.error ||
+                'No se pudo actualizar el stock.'
+            );
             return;
         }
 
-        const filtroReponer = document
-            .getElementById('btn-reponer')
-            .classList
-            .contains('active');
+        const filtroReponer =
+            document
+                .getElementById('btn-reponer')
+                .classList
+                .contains('active');
 
-        const textoBusqueda = document
-            .getElementById('buscarProducto')
-            .value
-            .trim();
+        const textoBusqueda =
+            document
+                .getElementById('buscarProducto')
+                .value
+                .trim();
 
         if (textoBusqueda !== '') {
             await buscarProductos();
@@ -413,9 +560,15 @@ async function ajustarStock(idProducto, signo) {
         }
 
         await cargarMovimientos();
+        await cargarValorTotalStock();
 
     } catch (err) {
-        console.error('Error al actualizar stock:', err);
+        console.error(
+            'Error al actualizar stock:',
+            err
+        );
+
+        alert('No se pudo conectar con el servidor.');
     }
 }
 
@@ -426,10 +579,13 @@ async function cargarMovimientos() {
         );
 
         if (!res.ok) {
-            throw new Error('Error al obtener movimientos');
+            throw new Error(
+                'Error al obtener movimientos'
+            );
         }
 
-        const movimientos = await res.json();
+        const movimientos =
+            await res.json();
 
         renderizarMovimientos(movimientos);
 
@@ -445,9 +601,16 @@ function renderizarMovimientos(movimientos) {
     const tbody =
         document.getElementById('lista-movimientos');
 
+    if (!tbody) {
+        return;
+    }
+
     tbody.innerHTML = '';
 
-    if (movimientos.length === 0) {
+    if (
+        !movimientos ||
+        movimientos.length === 0
+    ) {
         tbody.innerHTML = `
             <tr>
                 <td colspan="4" style="text-align:center;">
@@ -459,14 +622,15 @@ function renderizarMovimientos(movimientos) {
     }
 
     movimientos.forEach(movimiento => {
-
         const producto =
             movimiento.Producto ??
-            movimiento.producto;
+            movimiento.producto ??
+            'Sin producto';
 
         const cantidad =
             movimiento.Cantidad ??
-            movimiento.cantidad;
+            movimiento.cantidad ??
+            0;
 
         const fecha =
             movimiento.Fecha ??
@@ -475,15 +639,18 @@ function renderizarMovimientos(movimientos) {
         const fila =
             document.createElement('tr');
 
-        const esIngreso = cantidad > 0;
+        const esIngreso =
+            Number(cantidad) > 0;
 
-        const tipo = esIngreso
-            ? 'Ingreso'
-            : 'Egreso';
+        const tipo =
+            esIngreso
+                ? 'Ingreso'
+                : 'Egreso';
 
-        const clase = esIngreso
-            ? 'movimiento-ingreso'
-            : 'movimiento-egreso';
+        const clase =
+            esIngreso
+                ? 'movimiento-ingreso'
+                : 'movimiento-egreso';
 
         const cantidadMostrar =
             esIngreso
@@ -518,17 +685,25 @@ function formatearFecha(fecha) {
         return '-';
     }
 
-    const fechaObj = new Date(fecha);
+    const fechaObj =
+        new Date(fecha);
 
-    if (isNaN(fechaObj.getTime())) {
+    if (
+        isNaN(
+            fechaObj.getTime()
+        )
+    ) {
         return fecha;
     }
 
-    return fechaObj.toLocaleString('es-AR', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-    });
+    return fechaObj.toLocaleString(
+        'es-AR',
+        {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        }
+    );
 }
