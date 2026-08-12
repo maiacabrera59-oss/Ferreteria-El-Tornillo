@@ -1,8 +1,5 @@
 const { sql, getConnection } = require('../config/db');
 
-// =====================================================
-// MANEJO DE ERRORES
-// =====================================================
 
 const handleSpError = (err, res) => {
 
@@ -20,9 +17,6 @@ const handleSpError = (err, res) => {
 };
 
 
-// =====================================================
-// LISTAR PRODUCTOS
-// =====================================================
 
 const listarProductos = async (req, res) => {
 
@@ -44,9 +38,6 @@ const listarProductos = async (req, res) => {
 };
 
 
-// =====================================================
-// PRODUCTOS A REPONER
-// =====================================================
 
 const productosAReponer = async (req, res) => {
 
@@ -67,10 +58,6 @@ const productosAReponer = async (req, res) => {
     }
 };
 
-
-// =====================================================
-// CREAR PRODUCTO
-// =====================================================
 
 const crearProducto = async (req, res) => {
 
@@ -107,10 +94,6 @@ const crearProducto = async (req, res) => {
 };
 
 
-// =====================================================
-// AJUSTAR STOCK
-// =====================================================
-
 const ajustarStock = async (req, res) => {
 
     const {
@@ -139,10 +122,20 @@ const ajustarStock = async (req, res) => {
     }
 };
 
+const valorTotalStock = async (req, res) => {
+    try {
+        const pool = await getConnection();
 
-// =====================================================
-// BUSCAR PRODUCTOS
-// =====================================================
+        const result = await pool
+            .request()
+            .execute('dbo.usp_ValorTotalStock');
+
+        res.json(result.recordset[0]);
+
+    } catch (err) {
+        handleSpError(err, res);
+    }
+};
 
 const buscarProductos = async (req, res) => {
 
@@ -169,16 +162,27 @@ const buscarProductos = async (req, res) => {
 
     }
 };
+const listarMovimientos = async (req, res) => {
+    try {
+        const pool = await getConnection();
 
+        const resultado = await pool
+            .request()
+            .execute('dbo.usp_ListarMovimientosStock');
 
-// =====================================================
-// EXPORTAR
-// =====================================================
+        res.json(resultado.recordset);
+
+    } catch (err) {
+        handleSpError(err, res);
+    }
+};
 
 module.exports = {
     listarProductos,
     productosAReponer,
     crearProducto,
     ajustarStock,
-    buscarProductos
+    buscarProductos,
+    valorTotalStock,
+    listarMovimientos
 };

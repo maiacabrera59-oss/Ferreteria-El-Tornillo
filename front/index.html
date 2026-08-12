@@ -1,81 +1,164 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ferretería El Tornillo - Control de Stock</title>
-  <link rel="stylesheet" href="estilo.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ferretería El Tornillo - Control de Stock</title>
+    <link rel="stylesheet" href="estilo.css">
 </head>
+
 <body>
 
-  <header class="header">
+    <header class="header">
         <h1>Ferretería El Tornillo</h1>
         <p>Control de stock</p>
     </header>
 
     <nav>
-      <a href="#alta" class="nav-link active">Nuevo producto</a>
-      <a href="#stock" class="nav-link">Stock</a>
+        <a href="#nuevo-producto" class="nav-link active">Nuevo producto</a>
+        <a href="#stock" class="nav-link">Stock</a>
+        <a href="#historial" class="nav-link">Historial</a>
     </nav>
-  
 
-  <main class="contenedor-principal">
+    <main class="contenedor-principal">
 
-    <!-- Formulario de Registro -->
-    <section class="card" id="nuevo-producto">
-      <h2>Registrar producto</h2>
-      <form id="form-producto">
-        <div class="form-group">
-          <label for="nombre">Nombre del producto</label>
-          <input type="text" id="nombre" placeholder="Ej: Pincel serie oro Nº10" required>
-        </div>
+        <section class="card" id="nuevo-producto">
+            <h2>Registrar producto</h2>
 
-        <div class="form-group">
-          <label for="idCategoria">Categoría</label>
-          <select id="idCategoria" required>
-            <option value="" disabled selected>Seleccione una categoría</option>
-          </select>
-        </div>
+            <form id="form-producto">
 
-        <div class="form-group">
-          <label for="precio">Precio ($)</label>
-          <input type="number" step="0.01" id="precio" placeholder="Ej:$12500" required>
-        </div>
+                <div class="form-group">
+                    <label for="nombre">Nombre del producto</label>
+                    <input
+                        type="text"
+                        id="nombre"
+                        placeholder="Ej: Pincel serie oro Nº10"
+                        required
+                    >
+                </div>
 
-        <div class="form-group">
-          <label for="stockActual">Stock inicial</label>
-          <input type="number" id="stockActual" placeholder="20" required>
-        </div>
+                <div class="form-group">
+                    <label for="idCategoria">Categoría</label>
+                    <select id="idCategoria" required>
+                        <option value="" disabled selected>
+                            Seleccione una categoría
+                        </option>
+                    </select>
+                </div>
 
-        <div class="form-group">
-          <label for="stockMinimo">Stock mínimo (alerta de reposición)</label>
-          <input type="number" id="stockMinimo" placeholder="0" required>
-        </div>
+                <div class="form-group">
+                    <label for="precio">Precio ($)</label>
+                    <input
+                        type="number"
+                        step="0.01"
+                        id="precio"
+                        placeholder="Ej: 12500"
+                        required
+                    >
+                </div>
 
-        <button type="submit" class="boton">Guardar producto</button>
-      </form>
-    </section>
+                <div class="form-group">
+                    <label for="stockActual">Stock inicial</label>
+                    <input
+                        type="number"
+                        id="stockActual"
+                        placeholder="20"
+                        required
+                    >
+                </div>
 
-    <!-- Lista de Productos -->
-    <section class="card" id="stock">
-      <div class="section-header">
-        <h2>Productos</h2>
-        <div class="filter-group">
-          <button id="btn-todos" class="btn-filter active">Mostrar Todos</button>
-          <button id="btn-reponer" class="btn-filter">A Reponer</button>
-        </div>
-      </div>
+                <div class="form-group">
+                    <label for="stockMinimo">Stock mínimo</label>
+                    <input
+                        type="number"
+                        id="stockMinimo"
+                        placeholder="5"
+                        required
+                    >
+                </div>
 
-      <div id="lista-productos" class="products-container">
-        <!-- Las tarjetas se generan dinámicamente desde app.js -->
-      </div>
-    </section>
+                <button type="submit" class="boton">
+                    Guardar producto
+                </button>
 
-  </main>
-  <footer>
-    <p>&copy; 2024 Ferretería El Tornillo. Todos los derechos reservados.</p>
-  </footer>
+            </form>
+        </section>
 
-  <script src="app.js"></script>
+        <section class="card" id="stock">
+
+            <div class="section-header">
+                <h2>Productos</h2>
+
+                <div class="filter-group">
+                    <button
+                        id="btn-todos"
+                        class="btn-filter active"
+                    >
+                        Mostrar Todos
+                    </button>
+
+                    <button
+                        id="btn-reponer"
+                        class="btn-filter"
+                    >
+                        A Reponer
+                    </button>
+                </div>
+            </div>
+
+            <div class="buscador">
+                <input
+                    type="text"
+                    id="buscarProducto"
+                    placeholder="Buscar producto..."
+                >
+            </div>
+
+            <div
+                id="lista-productos"
+                class="products-container"
+            ></div>
+
+        </section>
+
+        <section class="card historial-card" id="historial">
+
+            <div class="section-header">
+                <h2>Historial de movimientos</h2>
+            </div>
+
+            <div class="tabla-container">
+
+                <table class="tabla-historial">
+
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Movimiento</th>
+                            <th>Cantidad</th>
+                            <th>Fecha</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="lista-movimientos">
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>
+            &copy; 2026 Ferretería El Tornillo.
+            Todos los derechos reservados.
+        </p>
+    </footer>
+
+    <script src="app.js"></script>
+
 </body>
 </html>
