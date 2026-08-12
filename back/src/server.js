@@ -3,7 +3,7 @@ const cors = require('cors');
 require('dotenv').config();
 
 const categoriasRoutes = require('./routes/CategoriasRoutes');
-const productosRoutes = require('./routes/Productosroutes');
+const productosRoutes = require('./routes/ProductosRoutes');
 
 const app = express();
 
